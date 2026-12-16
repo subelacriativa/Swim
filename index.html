@@ -1,1 +1,282 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#ffffff">
+
+    <title>BTS Arirang</title>
+
+    <style>
+
+        /* Configuração geral */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background-color: #ffffff;
+
+            /* Imagem de fundo */
+            background-image: url("logo-bts.png");
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: contain;
+
+            font-family: Arial, sans-serif;
+
+            overflow: hidden;
+        }
+
+        /* Botão Play */
+
+        .play-button {
+
+            position: fixed;
+
+            bottom: 35px;
+            left: 50%;
+
+            transform: translateX(-50%);
+
+            width: 76px;
+            height: 76px;
+
+            border: none;
+            border-radius: 50%;
+
+            background-color: #d52f4b;
+
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+            box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+
+            transition: 0.2s;
+
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .play-button:hover {
+            background-color: #b9233d;
+        }
+
+        .play-button:active {
+            transform: translateX(-50%) scale(0.94);
+        }
+
+        .play-button:focus-visible {
+            outline: 3px solid #222;
+            outline-offset: 5px;
+        }
+
+        /* Ícone do botão */
+
+        .play-button svg {
+            width: 32px;
+            height: 32px;
+            fill: white;
+        }
+
+        /* Mensagem de status */
+
+        .status {
+            position: fixed;
+
+            bottom: 125px;
+
+            left: 0;
+            right: 0;
+
+            text-align: center;
+
+            font-size: 14px;
+
+            color: #222;
+
+            text-shadow: 0 1px 4px white,
+                         0 0 8px white;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .play-button {
+                transition: none;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Arquivo de áudio -->
+
+    <audio id="audio" src="Swin.mp3" preload="none"></audio>
+
+
+    <!-- Mensagem -->
+
+    <p class="status" id="status">
+        Toque no botão para ouvir
+    </p>
+
+
+    <!-- Botão Play / Pause -->
+
+    <button
+        class="play-button"
+        id="playButton"
+        type="button"
+        aria-label="Reproduzir áudio">
+
+        <svg id="playIcon" viewBox="0 0 24 24">
+
+            <path d="M8 5.5c0-.8.9-1.3 1.6-.9l10 6.5c.6.4.6 1.3 0 1.7l-10 6.5c-.7.5-1.6 0-1.6-.9z"/>
+
+        </svg>
+
+    </button>
+
+
+    <!-- JavaScript -->
+
+    <script>
+
+        const audio = document.getElementById("audio");
+
+        const button = document.getElementById("playButton");
+
+        const icon = document.getElementById("playIcon");
+
+        const status = document.getElementById("status");
+
+
+        // Ícone Play
+
+        const playSvg = `
+            <path d="M8 5.5c0-.8.9-1.3 1.6-.9l10 6.5c.6.4.6 1.3 0 1.7l-10 6.5c-.7.5-1.6 0-1.6-.9z"/>
+        `;
+
+
+        // Ícone Pause
+
+        const pauseSvg = `
+            <path d="M6 5h4v14H6zM14 5h4v14h-4z"/>
+        `;
+
+
+        // Ação do botão
+
+        button.addEventListener("click", async function() {
+
+            if (audio.paused) {
+
+                try {
+
+                    await audio.play();
+
+                    icon.innerHTML = pauseSvg;
+
+                    button.setAttribute(
+                        "aria-label",
+                        "Pausar áudio"
+                    );
+
+                    status.textContent = "Reproduzindo...";
+
+                } catch (error) {
+
+                    status.textContent =
+                        "Erro ao reproduzir. Verifique o arquivo Swin.mp3.";
+
+                }
+
+            } else {
+
+                audio.pause();
+
+            }
+
+        });
+
+
+        // Quando pausar
+
+        audio.addEventListener("pause", function() {
+
+            icon.innerHTML = playSvg;
+
+            button.setAttribute(
+                "aria-label",
+                "Reproduzir áudio"
+            );
+
+            if (!audio.ended) {
+                status.textContent = "Áudio pausado";
+            }
+
+        });
+
+
+        // Quando terminar o áudio
+
+        audio.addEventListener("ended", function() {
+
+            icon.innerHTML = playSvg;
+
+            button.setAttribute(
+                "aria-label",
+                "Reproduzir áudio"
+            );
+
+            status.textContent =
+                "Toque no botão para ouvir novamente";
+
+        });
+
+
+        // Quando começar a reprodução
+
+        audio.addEventListener("playing", function() {
+
+            icon.innerHTML = pauseSvg;
+
+            button.setAttribute(
+                "aria-label",
+                "Pausar áudio"
+            );
+
+        });
+
+    </script>
+
+</body>
+
+</html>
+
